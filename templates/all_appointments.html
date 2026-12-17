@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center py-3 mb-4">
+    <h4 class="mb-0"><span class="text-muted fw-light">Appointments /</span> All Appointments</h4>
+    <a href="{% url 'add_appointment' %}" class="btn btn-primary">+ Add Appointment</a>
+  </div>
+
+  <div class="card">
+    <h5 class="card-header">Appointments List</h5>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Patient</th>
+            <th>Department</th>
+            <th>Doctor</th>
+            <th>Date &amp; Slot</th>
+            <th>Problem</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          {% for app in appointments %}
+          <tr>
+            <td><strong>#{{ app.token_number }}</strong></td>
+            <td>{{ app.patient }}</td>
+            <td>{{ app.department }}</td>
+            <td>{{ app.doctor }}</td>
+            <td>{{ app.appointment_date }} <br><small class="text-muted">{{ app.time_slot }}</small></td>
+            <td>{{ app.problem|truncatewords:5 }}</td>
+            <td><span class="badge bg-label-primary">{{ app.status }}</span></td>
+            <td>
+              <a href="{% url 'delete_appointment' app.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this appointment?')">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4">No appointments booked yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

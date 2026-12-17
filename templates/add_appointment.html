@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <h4 class="py-3 mb-4"><span class="text-muted fw-light">Appointments /</span> Add Appointment</h4>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success alert-dismissible" role="alert">
+        <strong>{{ message }}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0 text-primary">Book New Appointment</h5>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="row">
+          <!-- Patient Dropdown -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Select Patient</label>
+            <select name="patient" class="form-select" required>
+              <option value="">-- Select Patient --</option>
+              {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.name }} (PAT-{{ p.id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Department Dropdown -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Department</label>
+            <select name="department" class="form-select" required>
+              <option value="General">General</option>
+              <option value="Neuro">Neuro</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Dental">Dental</option>
+            </select>
+          </div>
+
+          <!-- Doctor Dropdown -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Doctor Name</label>
+            <select name="doctor" class="form-select" required>
+              <option value="">-- Select Doctor --</option>
+              {% for d in doctors %}
+              <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Appointment Date -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Appointment Date</label>
+            <input type="date" name="appointment_date" class="form-control" required />
+          </div>
+
+          <!-- Dynamic Time Slot (From - To) -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Time Slot (From - To)</label>
+            <div class="d-flex align-items-center gap-2">
+              <input type="time" name="start_time" class="form-control" required />
+              <span class="fw-bold">to</span>
+              <input type="time" name="end_time" class="form-control" required />
+            </div>
+          </div>
+
+          <!-- Auto Generated Token Number -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Token Number <small class="text-muted">(Auto Generated)</small></label>
+            <input type="text" class="form-control bg-light" value="{{ next_token }}" readonly />
+          </div>
+
+          <!-- Problem Textarea -->
+          <div class="col-md-12 mb-3">
+            <label class="form-label fw-bold">Problem</label>
+            <textarea name="problem" class="form-control" rows="3" placeholder="Describe patient's problem..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Book Appointment</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

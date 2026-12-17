@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <!-- Welcome Banner -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card bg-primary text-white">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h4 class="card-title text-white mb-1">Hospital Management Dashboard</h4>
+            <p class="mb-0">Manage patients, doctors, and appointments from one place.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'add_appointment' %}" class="btn btn-light text-primary fw-bold">+ New Appointment</a>
+            <a href="{% url 'add_patient' %}" class="btn btn-outline-light">+ Add Patient</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="fw-semibold d-block mb-1 text-muted">Total Patients</span>
+            <h3 class="card-title mb-0">{{ total_patients }}</h3>
+          </div>
+          <div class="avatar flex-shrink-0">
+            <span class="avatar-initial rounded bg-label-primary">
+              <i class="bx bx-user fs-4"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="fw-semibold d-block mb-1 text-muted">Total Doctors</span>
+            <h3 class="card-title mb-0">{{ total_doctors }}</h3>
+          </div>
+          <div class="avatar flex-shrink-0">
+            <span class="avatar-initial rounded bg-label-success">
+              <i class="bx bx-plus-medical fs-4"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="fw-semibold d-block mb-1 text-muted">Total Appointments</span>
+            <h3 class="card-title mb-0">{{ total_appointments }}</h3>
+          </div>
+          <div class="avatar flex-shrink-0">
+            <span class="avatar-initial rounded bg-label-info">
+              <i class="bx bx-calendar-check fs-4"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Appointments Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Recent Appointments</h5>
+      <a href="{% url 'all_appointments' %}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Patient</th>
+            <th>Department</th>
+            <th>Doctor</th>
+            <th>Date & Slot</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          {% for a in recent_appointments %}
+          <tr>
+            <td><strong>#{{ a.token_number }}</strong></td>
+            <td>{{ a.patient }}</td>
+            <td>{{ a.department }}</td>
+            <td>Dr. {{ a.doctor }}</td>
+            <td>{{ a.appointment_date }} ({{ a.time_slot }})</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-4">No appointments booked yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

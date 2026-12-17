@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <h4 class="py-3 mb-4"><span class="text-muted fw-light">Room Allotments /</span> Add Room Allotment</h4>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0 text-primary">Allot New Room</h5>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Room Number</label>
+            <input type="text" name="room_number" class="form-control" placeholder="e.g. 101" required />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Room Type</label>
+            <select name="room_type" class="form-select" required>
+              <option value="General">General</option>
+              <option value="AC Room">AC Room</option>
+              <option value="ICU">ICU</option>
+              <option value="Private Ward">Private Ward</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Patient Name</label>
+            <select name="patient" class="form-select" required>
+              <option value="">-- Select Patient --</option>
+              {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Doctor Name</label>
+            <select name="doctor" class="form-select" required>
+              <option value="">-- Select Doctor --</option>
+              {% for d in doctors %}
+              <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label fw-bold">Allotment Date</label>
+            <input type="date" name="allotment_date" class="form-control" required />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label fw-bold">Discharge Date</label>
+            <input type="date" name="discharge_date" class="form-control" />
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label fw-bold">Status</label>
+            <select name="status" class="form-select">
+              <option value="Allotted">Allotted</option>
+              <option value="Available">Available</option>
+              <option value="Not Discharged">Not Discharged</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Allot Room</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

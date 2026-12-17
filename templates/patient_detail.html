@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center py-3 mb-4">
+    <h4 class="mb-0"><span class="text-muted fw-light">Patients /</span> {{ patient.name }}</h4>
+    <div class="d-flex gap-2">
+      <button onclick="window.print()" class="btn btn-info">Print / PDF</button>
+      <a href="{% url 'delete_patient' patient.id %}" class="btn btn-danger" onclick="return confirm('Delete this patient?')">Delete Patient</a>
+    </div>
+  </div>
+
+  <!-- Patient Info Card -->
+  <div class="card mb-4">
+    <h5 class="card-header">Patient Details</h5>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4"><strong>Patient ID:</strong> PAT-{{ patient.id }}</div>
+        <div class="col-md-4"><strong>Name:</strong> {{ patient.name }}</div>
+        <div class="col-md-4"><strong>Age:</strong> {{ patient.age }}</div>
+        <div class="col-md-4 mt-2"><strong>Phone:</strong> {{ patient.phone }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Payment Transactions -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Patient Payment Transactions</h5>
+      <a href="{% url 'add_payment' %}" class="btn btn-sm btn-primary">+ Add Payment</a>
+    </div>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Receipt ID</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Payment Type</th>
+            <th>Invoice</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pay in payments %}
+          <tr>
+            <td><strong>PAY-{{ pay.id }}</strong></td>
+            <td>{{ pay.date }}</td>
+            <td>₹{{ pay.amount }}</td>
+            <td>{{ pay.payment_method }}</td>
+            <td>
+              <button onclick="window.print()" class="btn btn-sm btn-outline-primary">↓ Invoice</button>
+            </td>
+            <td>
+              <span class="badge {% if pay.status == 'Paid' %}bg-label-success{% else %}bg-label-warning{% endif %}">
+                {{ pay.status }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-3">No payment transactions found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Patient Appointments -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Appointment History</h5>
+      <a href="{% url 'add_appointment' %}" class="btn btn-sm btn-primary">+ Book Appointment</a>
+    </div>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Doctor</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Time Slot</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td><strong>#{{ a.token_number }}</strong></td>
+            <td>Dr. {{ a.doctor }}</td>
+            <td>{{ a.department }}</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.time_slot }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-3">No appointments booked yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="card mt-4">
+  <h5 class="card-header">Room Allotment</h5>
+  <div class="table-responsive text-nowrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Room</th>
+          <th>Room Type</th>
+          <th>Allotment Date</th>
+          <th>Discharge Date</th>
+          <th>Doctor Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in room_allotments %}
+        <tr>
+          <td><strong>{{ r.room_number }}</strong></td>
+          <td>{{ r.room_type }}</td>
+          <td>{{ r.allotment_date }}</td>
+          <td>{{ r.discharge_date|default:"—" }}</td>
+          <td>Dr. {{ r.doctor.name }}</td>
+          <td><span class="badge bg-label-info">{{ r.status }}</span></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted">No room allotted to this patient.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

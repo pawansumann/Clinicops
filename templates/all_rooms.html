@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center py-3 mb-4">
+    <h4 class="mb-0"><span class="text-muted fw-light">Room Allotments /</span> All Allotments</h4>
+    <a href="{% url 'add_room' %}" class="btn btn-primary">+ Add Room Allotment</a>
+  </div>
+
+  <div class="card">
+    <h5 class="card-header">Allotments List</h5>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Room Type</th>
+            <th>Patient Name</th>
+            <th>Allotment Date</th>
+            <th>Discharge Date</th>
+            <th>Doctor Name</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          {% for r in rooms %}
+          <tr>
+            <td><strong>{{ r.room_number }}</strong></td>
+            <td>{{ r.room_type }}</td>
+            <td>{{ r.patient.name }}</td>
+            <td>{{ r.allotment_date }}</td>
+            <td>{{ r.discharge_date|default:"—" }}</td>
+            <td>Dr. {{ r.doctor.name }}</td>
+            <td>
+              <span class="badge {% if r.status == 'Available' %}bg-label-success{% elif r.status == 'Not Discharged' %}bg-label-danger{% else %}bg-label-warning{% endif %}">
+                {{ r.status }}
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'edit_room' r.id %}" class="btn btn-sm btn-warning">Edit</a>
+              <a href="{% url 'delete_room' r.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this room allotment?')">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted">No room allotments yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

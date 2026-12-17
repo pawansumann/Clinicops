@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center py-3 mb-4">
+    <h4 class="mb-0"><span class="text-muted fw-light">Payments /</span> All Payments</h4>
+    <a href="{% url 'add_payment' %}" class="btn btn-primary">+ Add Payment</a>
+  </div>
+
+  <div class="card">
+    <h5 class="card-header">Payment History</h5>
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Receipt ID</th>
+            <th>Patient</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          {% for pay in payments %}
+          <tr>
+            <td><strong>PAY-{{ pay.id }}</strong></td>
+            <td>{{ pay.patient }}</td>
+            <td><strong>₹{{ pay.amount }}</strong></td>
+            <td>{{ pay.payment_method }}</td>
+            <td>
+              <span class="badge {% if pay.status == 'Paid' %}bg-label-success{% else %}bg-label-warning{% endif %}">
+                {{ pay.status }}
+              </span>
+            </td>
+            <td>{{ pay.date }}</td>
+            <td>
+              <a href="{% url 'delete_payment' pay.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this payment?')">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4">No payments recorded yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
