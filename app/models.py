@@ -1,6 +1,9 @@
 from django.db import models
+from django.contrib.auth.models import User
+
 
 class Doctor(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100)
     specialization = models.CharField(max_length=100)
     fee = models.IntegerField(default=500)
@@ -11,6 +14,7 @@ class Doctor(models.Model):
 
 
 class Patient(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100)
     age = models.IntegerField()
     phone = models.CharField(max_length=15)
@@ -22,6 +26,7 @@ class Patient(models.Model):
 
 
 class Appointment(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, null=True, blank=True)
     doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, null=True, blank=True)
     department = models.CharField(max_length=100, default='General')
@@ -33,8 +38,9 @@ class Appointment(models.Model):
     def __str__(self):
         return f"Token #{self.token_number} - {self.patient}"
 
-    
+
 class Payment(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
     amount = models.IntegerField()
     payment_method = models.CharField(max_length=50, default='UPI')
@@ -46,19 +52,7 @@ class Payment(models.Model):
 
 
 class RoomAllotment(models.Model):
-    room_number = models.CharField(max_length=20)
-    room_type = models.CharField(max_length=50)
-    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, null=True, blank=True)
-    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, null=True, blank=True)
-    allotment_date = models.DateField()
-    discharge_date = models.DateField(null=True, blank=True)
-    status = models.CharField(max_length=30, default='Allotted')
-
-    def __str__(self):
-        return f"Room {self.room_number} - {self.room_type}"
-
-
-class RoomAllotment(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     room_number = models.CharField(max_length=20)
     room_type = models.CharField(max_length=50)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, null=True, blank=True)
