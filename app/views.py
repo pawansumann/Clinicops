@@ -28,7 +28,7 @@ def add_appointment(request):
     patients = Patient.objects.filter(owner=request.user)
     doctors = Doctor.objects.filter(owner=request.user)
 
-    # Auto Token Number (har hospital ke liye 101 se start hoga)
+    # Auto-generate token number (starts at 101 per clinic)
     last_appt = Appointment.objects.filter(owner=request.user).order_by('-id').first()
     next_token = (last_appt.token_number + 1) if last_appt else 101
 
@@ -50,7 +50,7 @@ def add_appointment(request):
             token_number=next_token,
             problem=request.POST.get('problem'),
         )
-        messages.success(request, f"Successfully Done! Appointment Token #{next_token} Generated.")
+        messages.success(request, f"Appointment created successfully! Token #{next_token} generated.")
         return redirect('add_appointment')
 
     return render(request, 'add_appointment.html', {
@@ -121,7 +121,7 @@ def delete_patient(request, pk):
 def add_doctor(request):
     if request.method == 'POST':
         raw_name = (request.POST.get('name') or '').strip()
-        # Double "Dr." bug fix
+        # Prevent duplicate "Dr." prefix
         if raw_name.lower().startswith('dr. '):
             raw_name = raw_name[4:].strip()
         elif raw_name.lower().startswith('dr '):
@@ -284,8 +284,11 @@ def register_view(request):
         password = request.POST.get('password')
         confirm_password = request.POST.get('confirm_password')
 
+        if not username:
+            messages.error(request, 'Username is required.')
+            return redirect('register')
         if ' ' in username:
-            messages.error(request, 'Username mein space nahi hona chahiye! (e.g. arish_clinic)')
+            messages.error(request, 'Username cannot contain spaces.')
             return redirect('register')
         if password != confirm_password:
             messages.error(request, 'Passwords do not match!')
@@ -300,6 +303,7 @@ def register_view(request):
             password=password,
             first_name=full_name
         )
+
         login(request, user)
         messages.success(request, 'Account created successfully! Welcome to ClinicOps.')
         return redirect('home')
@@ -310,7 +314,7 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect('home')
     if request.method == 'POST':
-        username = request.POST.get('username')
+        username = (request.POST.get('username') or '').strip()
         password = request.POST.get('password')
         user = authenticate(request, username=username, password=password)
         if user is not None:
