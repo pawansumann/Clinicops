@@ -6,7 +6,10 @@
     <h4 class="mb-0"><span class="text-muted fw-light">Patients /</span> {{ patient.name }}</h4>
     <div class="d-flex gap-2">
       <button onclick="window.print()" class="btn btn-info">Print / PDF</button>
-      <a href="{% url 'delete_patient' patient.id %}" class="btn btn-danger" onclick="return confirm('Delete this patient?')">Delete Patient</a>
+      <form method="POST" action="{% url 'delete_patient' patient.id %}" style="display:inline;" onsubmit="return confirm('Delete this patient?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete Patient</button>
+      </form>
     </div>
   </div>
 

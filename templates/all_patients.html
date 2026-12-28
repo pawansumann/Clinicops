@@ -30,20 +30,23 @@
             <td>{{ p.age }}</td>
             <td>{{ p.phone }}</td>
             <td>{{ p.last_visit|default:"—" }}</td>
-<td>
-  <span class="badge {% if p.status == 'Completed' %}bg-label-success{% elif p.status == 'Cancelled' %}bg-label-danger{% else %}bg-label-warning{% endif %}">
-    {{ p.status }}
-  </span>
-</td>
+            <td>
+              <span class="badge {% if p.status == 'Completed' %}bg-label-success{% elif p.status == 'Cancelled' %}bg-label-danger{% else %}bg-label-warning{% endif %}">
+                {{ p.status }}
+              </span>
+            </td>
             <td>
               <a href="{% url 'patient_detail' p.id %}" class="btn btn-sm btn-info">View</a>
               <a href="{% url 'edit_patient' p.id %}" class="btn btn-sm btn-warning">Edit</a>
-              <a href="{% url 'delete_patient' p.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this patient?')">Delete</a>
+              <form method="POST" action="{% url 'delete_patient' p.id %}" style="display:inline;" onsubmit="return confirm('Delete this patient?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="5" class="text-center py-4">No patients registered yet.</td>
+            <td colspan="7" class="text-center py-4">No patients registered yet.</td>
           </tr>
           {% endfor %}
         </tbody>

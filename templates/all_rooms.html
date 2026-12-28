@@ -39,7 +39,10 @@
             </td>
             <td>
               <a href="{% url 'edit_room' r.id %}" class="btn btn-sm btn-warning">Edit</a>
-              <a href="{% url 'delete_room' r.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this room allotment?')">Delete</a>
+              <form method="POST" action="{% url 'delete_room' r.id %}" style="display:inline;" onsubmit="return confirm('Delete this room allotment?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
             </td>
           </tr>
           {% empty %}

@@ -3,6 +3,9 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
 from .models import Doctor, Payment, Patient, Appointment, RoomAllotment
 
 
@@ -67,6 +70,7 @@ def all_appointments(request):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_appointment(request, pk):
     appointment = get_object_or_404(Appointment, id=pk, owner=request.user)
     appointment.delete()
@@ -110,6 +114,7 @@ def edit_patient(request, pk):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_patient(request, pk):
     patient = get_object_or_404(Patient, id=pk, owner=request.user)
     patient.delete()
@@ -145,6 +150,7 @@ def all_doctors(request):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_doctor(request, pk):
     doctor = get_object_or_404(Doctor, id=pk, owner=request.user)
     doctor.delete()
@@ -194,6 +200,7 @@ def all_payments(request):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_payment(request, pk):
     payment = get_object_or_404(Payment, id=pk, owner=request.user)
     payment.delete()
@@ -267,6 +274,7 @@ def edit_room(request, pk):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_room(request, pk):
     room = get_object_or_404(RoomAllotment, id=pk, owner=request.user)
     room.delete()
@@ -283,7 +291,7 @@ def register_view(request):
         email = (request.POST.get('email') or '').strip()
         password = request.POST.get('password')
         confirm_password = request.POST.get('confirm_password')
-
+    
         if not username:
             messages.error(request, 'Username is required.')
             return redirect('register')
@@ -295,6 +303,12 @@ def register_view(request):
             return redirect('register')
         if User.objects.filter(username=username).exists():
             messages.error(request, 'Username already taken!')
+            return redirect('register')
+        try:
+            validate_password(password)
+        except ValidationError as e:
+            for error in e.messages:
+                messages.error(request, error)
             return redirect('register')
 
         user = User.objects.create_user(
@@ -309,7 +323,7 @@ def register_view(request):
         return redirect('home')
     return render(request, 'register.html')
 
-
+    
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('home')

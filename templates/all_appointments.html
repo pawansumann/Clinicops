@@ -34,7 +34,10 @@
             <td>{{ app.problem|truncatewords:5 }}</td>
             <td><span class="badge bg-label-primary">{{ app.status }}</span></td>
             <td>
-              <a href="{% url 'delete_appointment' app.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this appointment?')">Delete</a>
+              <form method="POST" action="{% url 'delete_appointment' app.id %}" style="display:inline;" onsubmit="return confirm('Delete this appointment?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
             </td>
           </tr>
           {% empty %}

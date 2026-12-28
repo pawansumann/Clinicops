@@ -36,7 +36,10 @@
             </td>
             <td>{{ pay.date }}</td>
             <td>
-              <a href="{% url 'delete_payment' pay.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this payment?')">Delete</a>
+              <form method="POST" action="{% url 'delete_payment' pay.id %}" style="display:inline;" onsubmit="return confirm('Delete this payment?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
             </td>
           </tr>
           {% empty %}

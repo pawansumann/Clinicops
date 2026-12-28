@@ -31,7 +31,10 @@
             <td>{{ d.available_time }}</td>
             <td>
               <a href="{% url 'edit_doctor' d.id %}" class="btn btn-sm btn-warning">Edit</a>
-              <a href="{% url 'delete_doctor' d.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this doctor?')">Delete</a>
+              <form method="POST" action="{% url 'delete_doctor' d.id %}" style="display:inline;" onsubmit="return confirm('Delete this doctor?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
             </td>
           </tr>
           {% empty %}
